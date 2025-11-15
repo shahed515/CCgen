@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SAR Uchiha Community - Sharingan Tool</title>
+    <link rel="icon" href="https://i.ibb.co/fSvY0P1/sharingan-icon.png" type="image/png" />
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&family=Fira+Code:wght@400&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        /* --- CORE THEME & LAYOUT (SHARINGAN VERSION) --- */
+        :root {
+            /* Black, Deep Gray, and Bright Red for Sharingan Theme */
+            --bg-color: #0a0a0a; /* Near Black */
+            --header-bg: #1a1a1a; /* Dark Gray */
+            --glass-bg: rgba(30, 30, 30, 0.7); /* Header color with opacity */
+            --primary-accent: #e11d48; /* Bright Red (Rose-600) */
+            --primary-accent-hover: #f43f5e; /* Lighter Red (Rose-500) */
+            --border-color: rgba(225, 29, 72, 0.4); /* Primary accent with opacity */
+            --text-color: #f3f4f6; /* Light Gray */
+            --secondary-color: #2a2a2a; /* Darker secondary for copy button */
+            --transition-curve: ease-in-out;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif; /* Rajdhani font from index.html */
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+        }
+
+        /* --- SHARINGAN ANIMATED BACKGROUND (from index.html) --- */
+        .sharingan-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: radial-gradient(circle at center, #111 0%, #000 100%);
+        }
+
+        .sharingan-bg::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 600px;
+            height: 600px;
+            background: url('https://i.ibb.co/gP7Xq4P/sharingan.png') no-repeat center/contain;
+            transform: translate(-50%, -50%) rotate(0deg);
+            opacity: 0.1;
+            animation: rotateSharingan 35s linear infinite;
+            filter: drop-shadow(0 0 20px rgba(255, 0, 0, 0.3));
+        }
+
+        @keyframes rotateSharingan {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        /* --- HEADER & LAYOUT --- */
+        header {
+            background: var(--header-bg);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 0 20px rgba(225, 29, 72, 0.15); /* Red shadow */
+        }
+        header h1 span {
+            color: var(--primary-accent);
+            text-shadow: 0 0 8px rgba(225, 29, 72, 0.6);
+        }
+
+        /* --- GLASS CARD & FORM STYLING --- */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            box-shadow: 0 0 30px rgba(225, 29, 72, 0.1);
+            transition: 0.3s;
+        }
+
+        .glass-card:hover {
+            box-shadow: 0 0 40px rgba(225, 29, 72, 0.25);
+        }
+
+        .form-input {
+            background-color: rgba(40, 40, 40, 0.9);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            transition: border-color 0.3s var(--transition-curve), box-shadow 0.3s var(--transition-curve);
+        }
+
+        .form-input:focus {
+            border-color: var(--primary-accent);
+            box-shadow: 0 0 10px rgba(225, 29, 72, 0.4);
+            outline: none;
+        }
+        
+        #result { 
+            font-family: 'Fira Code', monospace; 
+            /* Darker background for code block */
+            background-color: #020617; 
+            border: 1px solid var(--primary-accent); /* Red border */
+        }
+        #result::-webkit-scrollbar { width: 8px; }
+        #result::-webkit-scrollbar-track { background: transparent; }
+        #result::-webkit-scrollbar-thumb { background-color: var(--primary-accent); border-radius: 4px; border: 2px solid var(--glass-bg); }
+
+        /* --- BUTTONS --- */
+        .btn-primary { 
+            background-color: var(--primary-accent); 
+            color: #fff; 
+            transition: background-color 0.3s var(--transition-curve); 
+        }
+        .btn-primary:hover { 
+            background-color: var(--primary-accent-hover); 
+        }
+        .btn-secondary { 
+            background-color: var(--secondary-color); 
+            color: var(--text-color); 
+            border: 1px solid var(--border-color);
+            transition: background-color 0.3s var(--transition-curve); 
+        }
+        .btn-secondary:hover { 
+            background-color: #3a3a3a; 
+        }
+        button:active { transform: scale(0.98); transition: transform 0.1s; }
+
+
+        /* --- CUSTOM SELECT (Matching Theme) --- */
+        .custom-select-container { position: relative; }
+        .custom-select-trigger { 
+            background-color: rgba(40, 40, 40, 0.9);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem; 
+            padding: 0.75rem; 
+            cursor: pointer; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            transition: all 0.3s var(--transition-curve); 
+        }
+        .custom-select-container.open .custom-select-trigger { 
+            border-color: var(--primary-accent); 
+            box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.3); 
+        }
+        .custom-select-trigger .arrow { transition: transform 0.3s var(--transition-curve); }
+        .custom-select-container.open .arrow { transform: rotate(180deg); }
+        
+        .custom-select-options { 
+            position: absolute; 
+            top: calc(100% + 8px); 
+            left: 0; 
+            right: 0; 
+            background-color: var(--header-bg); /* Darker dropdown background */
+            border: 1px solid var(--primary-accent); 
+            border-radius: 0.5rem; 
+            z-index: 50; 
+            max-height: 250px; 
+            overflow-y: auto; 
+            opacity: 0; 
+            transform: translateY(-10px); 
+            pointer-events: none; 
+            transition: opacity 0.3s var(--transition-curve), transform 0.3s var(--transition-curve); 
+        }
+
+        .custom-select-container.open .custom-select-options { opacity: 1; transform: translateY(0); pointer-events: auto; }
+        .custom-select-option { padding: 0.75rem; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+        .custom-select-option:hover { background-color: var(--primary-accent); color: var(--header-bg); }
+        .custom-select-option.selected { background-color: var(--primary-accent); color: var(--header-bg); font-weight: 500; }
+        .custom-select-options::-webkit-scrollbar { width: 8px; } 
+        .custom-select-options::-webkit-scrollbar-track { background: #253037; } 
+        .custom-select-options::-webkit-scrollbar-thumb { background-color: var(--primary-accent); border-radius: 4px; }
+        
+        /* --- UTILITY CLASSES --- */
+        .text-uchiha-red {
+            color: var(--primary-accent);
+            text-shadow: 0 0 5px rgba(225, 29, 72, 0.4);
+        }
+        .text-red-400 {
+            color: var(--primary-accent-hover);
+        }
+        .bg-red-700 { background-color: #b91c1c; }
+        .bg-red-500 { background-color: #ef4444; }
+
+    </style>
+</head>
+<body class="min-h-screen">
+    <div class="sharingan-bg"></div>
+
+    <header class="w-full mb-8 py-4 text-center">
+        <h1 class="text-3xl font-bold text-white">Uchiha <span class="text-uchiha-red">Community</span></h1>
+        <p class="text-red-400 text-sm">Awaken the power of the Sharingan</p>
+    </header>
+
+    <main class="w-full max-w-4xl mx-auto space-y-8 px-4 sm:px-6 lg:px-8">
+        <div class="glass-card p-6 md:p-8">
+            <form id="generator-form" class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="bin" class="block mb-2 text-sm font-medium text-red-400">BIN (Bank Identification Number)</label>
+                        <input class="w-full form-input text-base rounded-lg p-3" type="text" id="bin" placeholder="544111xxxxxxxxxx" required>
+                    </div>
+                    <div>
+                        <label for="quantity" class="block mb-2 text-sm font-medium text-red-400">Quantity</label>
+                        <input class="w-full form-input text-sm rounded-lg p-3" type="number" id="quantity" value="15" min="1" max="2000">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <label class="block mb-2 text-sm font-medium text-red-400">Expiry Month</label>
+                        <div id="custom-month-select" class="custom-select-container"></div>
+                    </div>
+                    <div>
+                        <label class="block mb-2 text-sm font-medium text-red-400">Expiry Year</label>
+                        <div id="custom-year-select" class="custom-select-container"></div>
+                    </div>
+                    <div>
+                        <label for="cvv" class="block mb-2 text-sm font-medium text-red-400">CVV (Optional)</label>
+                        <input class="w-full form-input text-sm rounded-lg p-3" type="text" id="cvv" placeholder="Random">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                    <button id="generate-button" type="submit" class="w-full btn-primary font-bold py-3 text-lg rounded-lg">Unleash the Sharingan</button>
+                    <button id="copy-button" type="button" class="w-full btn-secondary font-bold py-3 text-lg rounded-lg">Copy Results</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="glass-card p-6 md:p-8">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold text-red-400">Results Log</h2>
+                <div id="card-count" class="text-right text-sm text-gray-400 h-5"></div>
+            </div>
+            <textarea id="result" class="w-full text-white text-base rounded-lg p-4 resize-none h-96" readonly placeholder="Your generated cards will appear here..."></textarea>
+        </div>
+    </main>
+
+    <footer class="w-full max-w-4xl mx-auto my-8 text-center text-gray-500">
+        <p>&copy; 2025 SAR Uchiha Community. The power of the Sharingan protects this page.</p>
+    </footer>
+
+    <script type="module">
+        (function() {
+            'use strict';
+            const API_URL = 'https://cc-gen-lime.vercel.app/generate';
+            let selectedMonth = '';
+            let selectedYear = '';
+            const binInput = document.getElementById('bin');
+            const cvvInput = document.getElementById('cvv');
+            const quantityInput = document.getElementById('quantity');
+            const generateButton = document.getElementById('generate-button');
+            const resultTextarea = document.getElementById('result');
+            const cardCount = document.getElementById('card-count');
+            const copyButton = document.getElementById('copy-button');
+            const generatorForm = document.getElementById('generator-form');
+
+            // --- Custom Select Logic (Retained from Index3.html) ---
+            function createCustomSelect(containerId, initialOptions, onChange) {
+                const container = document.getElementById(containerId);
+                if (!container) return null;
+                container.innerHTML = `<div class="custom-select-trigger" tabindex="0"><span class="selected-value">Random</span><div class="arrow">&#x25BC;</div></div><div class="custom-select-options" role="listbox"></div>`;
+                const trigger = container.querySelector('.custom-select-trigger');
+                const optionsContainer = container.querySelector('.custom-select-options');
+                const selectedValueEl = container.querySelector('.selected-value');
+                const populateOptions = (newOptions) => {
+                    optionsContainer.innerHTML = '';
+                    newOptions.forEach(opt => {
+                        const optionEl = document.createElement('div');
+                        optionEl.className = 'custom-select-option';
+                        optionEl.textContent = opt.text;
+                        optionEl.dataset.value = opt.value;
+                        if (opt.disabled) {
+                            optionEl.classList.add('opacity-50', 'cursor-not-allowed');
+                        }
+                        optionsContainer.appendChild(optionEl);
+                    });
+                };
+                const closeDropdown = () => container.classList.remove('open');
+                trigger.addEventListener('click', () => container.classList.toggle('open'));
+                optionsContainer.addEventListener('click', (event) => {
+                    const selectedOption = event.target;
+                    if (selectedOption.classList.contains('custom-select-option') && !selectedOption.classList.contains('opacity-50')) {
+                        selectedValueEl.textContent = selectedOption.textContent;
+                        onChange(selectedOption.dataset.value);
+                        closeDropdown();
+                    }
+                });
+                populateOptions(initialOptions);
+                return { populateOptions };
+            }
+            window.addEventListener('click', (event) => {
+                document.querySelectorAll('.custom-select-container.open').forEach(select => {
+                    if (!select.contains(event.target)) {
+                        select.classList.remove('open');
+                    }
+                });
+            });
+
+            // --- Toast and Loading State (Retained and Themed) ---
+            const showToast = (message, type = 'success') => {
+                const toast = document.createElement('div');
+                const bgColor = type === 'error' ? 'bg-red-700' : 'bg-red-500'; 
+                toast.className = `fixed bottom-5 right-5 z-50 ${bgColor} text-white py-2 px-4 rounded-lg shadow-xl opacity-0 transform translate-y-2 transition-all duration-300`;
+                toast.textContent = message;
+                document.body.appendChild(toast);
+                setTimeout(() => toast.classList.remove('opacity-0', 'translate-y-2'), 10);
+                setTimeout(() => {
+                    toast.classList.add('opacity-0', 'translate-y-2');
+                    toast.addEventListener('transitionend', () => toast.remove());
+                }, 3000);
+            };
+            const toggleLoadingState = (isLoading) => {
+                generateButton.disabled = isLoading;
+                // Thematic loading message from Index3.html
+                generateButton.innerHTML = isLoading ? `<span class="flex items-center justify-center"><svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Forging...</span>` : 'Unleash the Sharingan';
+            };
+            
+            // --- Dropdown Initialization ---
+            const monthSelectInstance = createCustomSelect('custom-month-select', [], value => { selectedMonth = value; });
+            const yearSelectInstance = createCustomSelect('custom-year-select', [], value => { selectedYear = value; populateDateDropdowns(true); });
+
+            function populateDateDropdowns(yearChanged = false) {
+                const currentYear = new Date().getFullYear();
+                const currentMonth = new Date().getMonth() + 1;
+                if (!yearChanged && yearSelectInstance) {
+                    const yearOpts = [{ text: 'Random', value: '' }];
+                    for (let year = currentYear; year <= currentYear + 15; year++) {
+                        yearOpts.push({ text: year, value: year });
+                    }
+                    yearSelectInstance.populateOptions(yearOpts);
+                }
+                if (monthSelectInstance) {
+                    const monthOpts = [{ text: 'Random', value: '' }];
+                    const chosenYear = parseInt(selectedYear, 10);
+                    for (let i = 1; i <= 12; i++) {
+                        const monthValue = i.toString().padStart(2, '0');
+                        const isDisabled = chosenYear === currentYear && i < currentMonth;
+                        monthOpts.push({ text: monthValue, value: monthValue, disabled: isDisabled });
+                    }
+                    monthSelectInstance.populateOptions(monthOpts);
+                }
+            }
+
+            // --- API Handling ---
+            const handleGeneration = async (event) => {
+                event.preventDefault();
+                const bin = binInput.value.replace(/[^0-9xX]/g, "");
+                const quantity = parseInt(quantityInput.value, 10) || 15;
+                if (bin.length < 6) return showToast("BIN must be at least 6 digits.", "error");
+                if (quantity > 20001) return showToast("Quantity cannot exceed 2000.", "error");
+                const apiUrl = buildApiUrl(bin, quantity);
+                resultTextarea.value = "Summoning chakra..."; // Thematic message
+                cardCount.textContent = "";
+                toggleLoadingState(true);
+                try {
+                    const response = await fetch(apiUrl);
+                    if (!response.ok) throw new Error(`API Error: ${response.statusText}`);
+                    const data = await response.json();
+                    processApiResponse(data);
+                } catch (error) {
+                    resultTextarea.value = `Error: ${error.message}`;
+                    showToast("API Connection Error. Genjutsu failed.", "error");
+                } finally {
+                    toggleLoadingState(false);
+                }
+            };
+
+            function buildApiUrl(bin, quantity) {
+                let url = new URL(API_URL);
+                url.searchParams.append('bin', bin);
+                url.searchParams.append('limit', quantity);
+                if (selectedMonth) url.searchParams.append('month', selectedMonth);
+                if (selectedYear) url.searchParams.append('year', String(selectedYear).slice(-2));
+                if (cvvInput.value) url.searchParams.append('cvv', cvvInput.value);
+                return url;
+            }
+
+            function processApiResponse(data) {
+                if (data && data.cards && data.cards.length > 0) {
+                    resultTextarea.value = data.cards.map(card => `${card.number}|${card.expiry}|${card.cvv}`).join("\n");
+                    const numCards = data.cards.length;
+                    // Thematic success message
+                    cardCount.textContent = `${numCards} card${numCards > 1 ? 's' : ''} forged by the Uchiha.`;
+                    showToast(`${numCards} cards forged!`, 'success');
+                } else {
+                    resultTextarea.value = "";
+                    cardCount.textContent = "";
+                    showToast("No cards were forged.", "error");
+                }
+            }
+
+            // --- Copy Functionality (Retained and Themed) ---
+            const copyResults = () => {
+                const textToCopy = resultTextarea.value;
+                if (!textToCopy || textToCopy.startsWith('Forging') || textToCopy.startsWith('Summoning chakra')) {
+                    return showToast("Nothing to copy. Activate your Sharingan first.", "error");
+                }
+                
+                try {
+                    resultTextarea.select();
+                    document.execCommand('copy');
+                    window.getSelection().removeAllRanges(); // Deselect
+                    // Thematic copy message
+                    showToast("Mangekyō: Copy Complete! The Uchiha approve.", "success");
+                } catch (err) {
+                    showToast("Could not copy. Chakra error.", "error");
+                }
+            };
+            
+            function initialize() {
+                generatorForm.addEventListener("submit", handleGeneration);
+                copyButton.addEventListener("click", copyResults);
+                populateDateDropdowns();
+            }
+
+            initialize();
+        })();
+    </script>
+</body>
+</html>
