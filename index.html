@@ -6,7 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Free Credit Card Generator Tool - Generate valid test credit card numbers with BIN patterns. Supports Visa, MasterCard, Amex, Discover." />
     <title>SAR · Uchiha - Credit Card Generator</title>
-    <!-- Removed the old icon link -->
     <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 
@@ -59,7 +58,7 @@
             overflow: hidden;
         }
 
-        /* New Background Image */
+        /* Background Image */
         .bg-layer .sharingan-bg-image {
             position: absolute;
             top: 50%;
@@ -73,7 +72,7 @@
             filter: blur(2px) saturate(1.2);
         }
 
-        /* Keep the rotating SVG as a fallback/overlay */
+        /* Rotating SVG overlay */
         .bg-layer .sharingan-bg-svg {
             position: absolute;
             top: 50%;
@@ -100,7 +99,7 @@
             }
         }
 
-        /* Glowing orbs - kept for atmosphere */
+        /* Glowing orbs */
         .sharingan-orb {
             position: fixed;
             border-radius: 50%;
@@ -187,7 +186,6 @@
             color: var(--primary);
             text-shadow: 0 0 40px var(--primary-glow);
         }
-        /* Removed .sharingan-icon class - using text/emoji instead */
         .header .logo .sharingan-emoji {
             font-size: 2.4rem;
             line-height: 1;
@@ -565,6 +563,44 @@
             }
         }
 
+        /* ===== FOOTER ===== */
+        .footer {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            padding: 2rem 0 0.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            margin-top: 1.5rem;
+        }
+        .footer .telegram-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 0.4rem 1.2rem;
+            border: 1px solid var(--border-color);
+            border-radius: 9999px;
+            transition: var(--transition);
+            font-weight: 500;
+            margin: 0.5rem 0 0.75rem;
+        }
+        .footer .telegram-link:hover {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(225, 29, 72, 0.3);
+        }
+        .footer .telegram-link i {
+            font-size: 1.1rem;
+        }
+        .footer .copyright {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            opacity: 0.6;
+        }
+
         /* ===== RESPONSIVE ===== */
         @media (max-width: 1024px) {
             .grid-2 {
@@ -650,6 +686,10 @@
                 height: 200px;
                 opacity: 0.04;
             }
+            .footer .telegram-link {
+                font-size: 0.8rem;
+                padding: 0.3rem 1rem;
+            }
         }
 
         /* ===== UTILITY ===== */
@@ -709,10 +749,7 @@
 
     <!-- ===== BACKGROUND LAYERS ===== -->
     <div class="bg-layer">
-        <!-- New Background Image -->
         <img class="sharingan-bg-image" src="https://i.ibb.co/bgHt7Y2z/4aa4b44457.jpg" alt="Sharingan Background" loading="lazy" />
-
-        <!-- Rotating SVG overlay (kept for extra effect) -->
         <div class="sharingan-bg-svg">
             <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
                 <defs>
@@ -754,7 +791,6 @@
         <!-- HEADER -->
         <header class="header">
             <div class="logo">
-                <!-- Replaced icon with emoji -->
                 <span class="sharingan-emoji">🌀</span>
                 <span class="accent">SAR</span>
                 <span style="font-size:1.2rem;color:var(--text-muted);font-weight:400;">·</span>
@@ -889,9 +925,13 @@
             </div>
         </div>
 
-        <!-- FOOTER -->
-        <footer style="text-align:center;color:var(--text-muted);font-size:0.8rem;padding:2rem 0 0.5rem;border-top:1px solid rgba(255,255,255,0.04);margin-top:1.5rem;">
-            <p>© 2026 SAR · Uchiha Community. For testing &amp; development only.</p>
+        <!-- ===== FOOTER ===== -->
+        <footer class="footer">
+            <a href="https://t.me/sar_info1" target="_blank" rel="noopener noreferrer" class="telegram-link">
+                <i class="fab fa-telegram-plane"></i>
+                Join our Telegram: @sar_info1
+            </a>
+            <div class="copyright">© 2026 SAR · Uchiha Community. For testing &amp; development only.</div>
         </footer>
 
     </div>
