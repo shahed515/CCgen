@@ -4,420 +4,1218 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SAR Uchiha Community - Sharingan Tool</title>
-    <link rel="icon" href="https://i.ibb.co/fSvY0P1/sharingan-icon.png" type="image/png" />
-    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&family=Fira+Code:wght@400&display=swap" rel="stylesheet" />
-    <script src="https://cdn.tailwindcss.com"></script>
+    <meta name="description" content="Free Credit Card Generator Tool - Generate valid test credit card numbers with BIN patterns. Supports Visa, MasterCard, Amex, Discover." />
+    <title>SAR · Uchiha - Credit Card Generator</title>
+    <!-- Removed the old icon link -->
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 
     <style>
-        /* --- CORE THEME & LAYOUT (SHARINGAN VERSION) --- */
+        /* ===== ROOT VARIABLES ===== */
         :root {
-            /* Black, Deep Gray, and Bright Red for Sharingan Theme */
-            --bg-color: #0a0a0a; /* Near Black */
-            --header-bg: #1a1a1a; /* Dark Gray */
-            --glass-bg: rgba(30, 30, 30, 0.7); /* Header color with opacity */
-            --primary-accent: #e11d48; /* Bright Red (Rose-600) */
-            --primary-accent-hover: #f43f5e; /* Lighter Red (Rose-500) */
-            --border-color: rgba(225, 29, 72, 0.4); /* Primary accent with opacity */
-            --text-color: #f3f4f6; /* Light Gray */
-            --secondary-color: #2a2a2a; /* Darker secondary for copy button */
-            --transition-curve: ease-in-out;
+            --primary: #e11d48;
+            --primary-hover: #f43f5e;
+            --primary-glow: rgba(225, 29, 72, 0.5);
+            --bg-dark: #0a0a0a;
+            --bg-card: rgba(12, 12, 30, 0.88);
+            --bg-input: rgba(25, 25, 50, 0.85);
+            --border-color: rgba(225, 29, 72, 0.35);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --radius: 16px;
+            --radius-sm: 10px;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.7);
+            --shadow-glow: 0 0 50px rgba(225, 29, 72, 0.12);
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
 
         body {
-            font-family: 'Rajdhani', sans-serif; /* Rajdhani font from index.html */
-            background-color: var(--bg-color);
-            color: var(--text-color);
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
             overflow-x: hidden;
+            line-height: 1.6;
         }
 
-        /* --- SHARINGAN ANIMATED BACKGROUND (from index.html) --- */
-        .sharingan-bg {
+        /* ===== SHARINGAN BACKGROUND ===== */
+        .bg-layer {
             position: fixed;
             inset: 0;
-            z-index: -1;
-            background: radial-gradient(circle at center, #111 0%, #000 100%);
+            z-index: 0;
+            background:
+                radial-gradient(ellipse at 30% 40%, rgba(225, 29, 72, 0.12) 0%, transparent 55%),
+                radial-gradient(ellipse at 70% 60%, rgba(225, 29, 72, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 100%, rgba(225, 29, 72, 0.06) 0%, transparent 40%),
+                #07070e;
+            overflow: hidden;
         }
 
-        .sharingan-bg::before {
-            content: '';
+        /* New Background Image */
+        .bg-layer .sharingan-bg-image {
             position: absolute;
             top: 50%;
             left: 50%;
-            width: 600px;
-            height: 600px;
-            background: url('https://i.ibb.co/gP7Xq4P/sharingan.png') no-repeat center/contain;
-            transform: translate(-50%, -50%) rotate(0deg);
-            opacity: 0.1;
-            animation: rotateSharingan 35s linear infinite;
-            filter: drop-shadow(0 0 20px rgba(255, 0, 0, 0.3));
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.15;
+            pointer-events: none;
+            filter: blur(2px) saturate(1.2);
+        }
+
+        /* Keep the rotating SVG as a fallback/overlay */
+        .bg-layer .sharingan-bg-svg {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 700px;
+            height: 700px;
+            opacity: 0.05;
+            animation: rotateSharingan 45s linear infinite;
+            pointer-events: none;
+        }
+
+        .bg-layer .sharingan-bg-svg svg {
+            width: 100%;
+            height: 100%;
         }
 
         @keyframes rotateSharingan {
-            from { transform: translate(-50%, -50%) rotate(0deg); }
-            to { transform: translate(-50%, -50%) rotate(360deg); }
+            from {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
         }
 
-        /* --- HEADER & LAYOUT --- */
-        header {
-            background: var(--header-bg);
-            border-bottom: 1px solid var(--border-color);
-            box-shadow: 0 0 20px rgba(225, 29, 72, 0.15); /* Red shadow */
+        /* Glowing orbs - kept for atmosphere */
+        .sharingan-orb {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            filter: blur(90px);
+            opacity: 0.2;
         }
-        header h1 span {
-            color: var(--primary-accent);
-            text-shadow: 0 0 8px rgba(225, 29, 72, 0.6);
+        .sharingan-orb.orb-1 {
+            width: 450px;
+            height: 450px;
+            top: -120px;
+            right: -120px;
+            background: radial-gradient(circle, rgba(225, 29, 72, 0.25), transparent 70%);
+            animation: floatOrb 22s ease-in-out infinite alternate;
+        }
+        .sharingan-orb.orb-2 {
+            width: 350px;
+            height: 350px;
+            bottom: -80px;
+            left: -80px;
+            background: radial-gradient(circle, rgba(225, 29, 72, 0.18), transparent 70%);
+            animation: floatOrb 28s ease-in-out infinite alternate-reverse;
         }
 
-        /* --- GLASS CARD & FORM STYLING --- */
+        @keyframes floatOrb {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+            100% {
+                transform: translate(40px, -40px) scale(1.15);
+            }
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        /* ===== LAYOUT ===== */
+        .app-wrapper {
+            position: relative;
+            z-index: 1;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 1.5rem 1.5rem 2rem;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            text-align: center;
+            padding: 0.8rem 0 2rem;
+            position: relative;
+        }
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 140px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            border-radius: 2px;
+        }
+        .header .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.8rem;
+            font-size: 3rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+        .header .logo .accent {
+            color: var(--primary);
+            text-shadow: 0 0 40px var(--primary-glow);
+        }
+        /* Removed .sharingan-icon class - using text/emoji instead */
+        .header .logo .sharingan-emoji {
+            font-size: 2.4rem;
+            line-height: 1;
+            filter: drop-shadow(0 0 16px rgba(225, 29, 72, 0.5));
+            animation: pulseEmoji 3s ease-in-out infinite;
+        }
+        @keyframes pulseEmoji {
+            0%,
+            100% {
+                filter: drop-shadow(0 0 16px rgba(225, 29, 72, 0.4));
+            }
+            50% {
+                filter: drop-shadow(0 0 30px rgba(225, 29, 72, 0.9));
+            }
+        }
+        .header .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            margin-top: 0.3rem;
+            letter-spacing: 0.12em;
+            font-weight: 400;
+        }
+        .header .subtitle span {
+            color: var(--primary-hover);
+            font-weight: 600;
+        }
+
+        /* ===== GLASS CARD ===== */
         .glass-card {
-            background: var(--glass-bg);
-            backdrop-filter: blur(16px);
+            background: var(--bg-card);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
             border: 1px solid var(--border-color);
-            border-radius: 1rem;
-            box-shadow: 0 0 30px rgba(225, 29, 72, 0.1);
-            transition: 0.3s;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow), var(--shadow-glow);
+            padding: 1.75rem;
+            transition: var(--transition);
         }
-
         .glass-card:hover {
-            box-shadow: 0 0 40px rgba(225, 29, 72, 0.25);
+            border-color: rgba(225, 29, 72, 0.5);
+            box-shadow: var(--shadow), 0 0 70px rgba(225, 29, 72, 0.1);
         }
 
-        .form-input {
-            background-color: rgba(40, 40, 40, 0.9);
+        /* ===== GRID ===== */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.75rem;
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1rem;
+        }
+        .grid-2-1 {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1rem;
+        }
+
+        /* ===== FORM ELEMENTS ===== */
+        .form-label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.35rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .form-label .hint {
+            font-weight: 400;
+            text-transform: none;
+            color: var(--text-muted);
+            font-size: 0.7rem;
+        }
+
+        .form-input,
+        .form-select {
+            width: 100%;
+            padding: 0.7rem 1rem;
+            background: var(--bg-input);
             border: 1px solid var(--border-color);
-            color: var(--text-color);
-            transition: border-color 0.3s var(--transition-curve), box-shadow 0.3s var(--transition-curve);
-        }
-
-        .form-input:focus {
-            border-color: var(--primary-accent);
-            box-shadow: 0 0 10px rgba(225, 29, 72, 0.4);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9rem;
+            transition: var(--transition);
             outline: none;
         }
-        
-        #result { 
-            font-family: 'Fira Code', monospace; 
-            /* Darker background for code block */
-            background-color: #020617; 
-            border: 1px solid var(--primary-accent); /* Red border */
+        .form-input:focus,
+        .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.2), 0 0 30px rgba(225, 29, 72, 0.05);
         }
-        #result::-webkit-scrollbar { width: 8px; }
-        #result::-webkit-scrollbar-track { background: transparent; }
-        #result::-webkit-scrollbar-thumb { background-color: var(--primary-accent); border-radius: 4px; border: 2px solid var(--glass-bg); }
+        .form-input::placeholder {
+            color: var(--text-muted);
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 400;
+        }
+        .form-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23e11d48' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            cursor: pointer;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 500;
+        }
+        .form-select option {
+            background: #1a1a2e;
+            color: var(--text-primary);
+        }
 
-        /* --- BUTTONS --- */
-        .btn-primary { 
-            background-color: var(--primary-accent); 
-            color: #fff; 
-            transition: background-color 0.3s var(--transition-curve); 
+        /* ===== BUTTONS ===== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            padding: 0.7rem 1.5rem;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
         }
-        .btn-primary:hover { 
-            background-color: var(--primary-accent-hover); 
+        .btn:active {
+            transform: scale(0.97);
         }
-        .btn-secondary { 
-            background-color: var(--secondary-color); 
-            color: var(--text-color); 
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #be123c);
+            color: #fff;
+            box-shadow: 0 4px 25px rgba(225, 29, 72, 0.4);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 35px rgba(225, 29, 72, 0.6);
+            background: linear-gradient(135deg, var(--primary-hover), var(--primary));
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-primary);
             border: 1px solid var(--border-color);
-            transition: background-color 0.3s var(--transition-curve); 
         }
-        .btn-secondary:hover { 
-            background-color: #3a3a3a; 
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--primary);
+            transform: translateY(-2px);
         }
-        button:active { transform: scale(0.98); transition: transform 0.1s; }
 
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);
+        }
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(16, 185, 129, 0.4);
+        }
 
-        /* --- CUSTOM SELECT (Matching Theme) --- */
-        .custom-select-container { position: relative; }
-        .custom-select-trigger { 
-            background-color: rgba(40, 40, 40, 0.9);
+        .btn-outline {
+            background: transparent;
+            color: var(--text-secondary);
             border: 1px solid var(--border-color);
-            border-radius: 0.5rem; 
-            padding: 0.75rem; 
-            cursor: pointer; 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: center; 
-            transition: all 0.3s var(--transition-curve); 
         }
-        .custom-select-container.open .custom-select-trigger { 
-            border-color: var(--primary-accent); 
-            box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.3); 
-        }
-        .custom-select-trigger .arrow { transition: transform 0.3s var(--transition-curve); }
-        .custom-select-container.open .arrow { transform: rotate(180deg); }
-        
-        .custom-select-options { 
-            position: absolute; 
-            top: calc(100% + 8px); 
-            left: 0; 
-            right: 0; 
-            background-color: var(--header-bg); /* Darker dropdown background */
-            border: 1px solid var(--primary-accent); 
-            border-radius: 0.5rem; 
-            z-index: 50; 
-            max-height: 250px; 
-            overflow-y: auto; 
-            opacity: 0; 
-            transform: translateY(-10px); 
-            pointer-events: none; 
-            transition: opacity 0.3s var(--transition-curve), transform 0.3s var(--transition-curve); 
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--text-primary);
+            background: rgba(225, 29, 72, 0.05);
         }
 
-        .custom-select-container.open .custom-select-options { opacity: 1; transform: translateY(0); pointer-events: auto; }
-        .custom-select-option { padding: 0.75rem; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
-        .custom-select-option:hover { background-color: var(--primary-accent); color: var(--header-bg); }
-        .custom-select-option.selected { background-color: var(--primary-accent); color: var(--header-bg); font-weight: 500; }
-        .custom-select-options::-webkit-scrollbar { width: 8px; } 
-        .custom-select-options::-webkit-scrollbar-track { background: #253037; } 
-        .custom-select-options::-webkit-scrollbar-thumb { background-color: var(--primary-accent); border-radius: 4px; }
-        
-        /* --- UTILITY CLASSES --- */
-        .text-uchiha-red {
-            color: var(--primary-accent);
-            text-shadow: 0 0 5px rgba(225, 29, 72, 0.4);
+        .btn-block {
+            width: 100%;
         }
-        .text-red-400 {
-            color: var(--primary-accent-hover);
-        }
-        .bg-red-700 { background-color: #b91c1c; }
-        .bg-red-500 { background-color: #ef4444; }
 
+        /* ===== PRESET BINS ===== */
+        .preset-bins {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.25rem;
+        }
+        .preset-bin {
+            padding: 0.3rem 0.9rem;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(225, 29, 72, 0.2);
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+        .preset-bin:hover {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(225, 29, 72, 0.35);
+        }
+        .preset-bin:active {
+            transform: scale(0.95);
+        }
+
+        /* ===== PREVIEW ===== */
+        .preview-box {
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 1rem 1.25rem;
+            margin-top: 1.25rem;
+            font-family: 'Fira Code', monospace;
+            transition: var(--transition);
+        }
+        .preview-box .preview-label {
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.35rem;
+        }
+        .preview-box #preview {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            word-break: break-all;
+            min-height: 1.6rem;
+        }
+        .preview-box #preview.placeholder {
+            color: var(--text-muted);
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 400;
+        }
+        .preview-box #card-type {
+            margin-top: 0.4rem;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.1rem 0.7rem;
+            border-radius: 9999px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .badge-valid {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        .badge-invalid {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        .badge-type {
+            background: rgba(225, 29, 72, 0.15);
+            color: var(--primary-hover);
+            border: 1px solid rgba(225, 29, 72, 0.2);
+        }
+
+        /* ===== OUTPUT ===== */
+        .output-wrap {
+            position: relative;
+        }
+        .output-wrap textarea {
+            width: 100%;
+            min-height: 340px;
+            padding: 1rem 1.25rem;
+            padding-right: 3.5rem;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+            line-height: 1.7;
+            resize: vertical;
+            transition: var(--transition);
+            outline: none;
+        }
+        .output-wrap textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.1);
+        }
+        .output-wrap textarea::placeholder {
+            color: var(--text-muted);
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 400;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            padding: 0.5rem 0.75rem;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+        .copy-btn:hover {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        .action-row {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+        .action-row .btn {
+            flex: 1;
+        }
+
+        /* ===== TOAST ===== */
+        .toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .toast-msg {
+            padding: 0.75rem 1.25rem;
+            border-radius: var(--radius-sm);
+            font-weight: 500;
+            font-size: 0.9rem;
+            animation: slideUp 0.35s ease-out;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(12px);
+            max-width: 380px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .toast-msg.success {
+            background: rgba(16, 185, 129, 0.9);
+            color: #fff;
+        }
+        .toast-msg.error {
+            background: rgba(239, 68, 68, 0.9);
+            color: #fff;
+        }
+        .toast-msg.info {
+            background: rgba(59, 130, 246, 0.9);
+            color: #fff;
+        }
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1024px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            .bg-layer .sharingan-bg-svg {
+                width: 500px;
+                height: 500px;
+            }
+        }
+        @media (max-width: 768px) {
+            .app-wrapper {
+                padding: 1rem 1rem 1.5rem;
+            }
+            .header .logo {
+                font-size: 2rem;
+            }
+            .header .logo .sharingan-emoji {
+                font-size: 1.8rem;
+            }
+            .header .subtitle {
+                font-size: 0.85rem;
+            }
+            .grid-3 {
+                grid-template-columns: 1fr 1fr;
+            }
+            .grid-2-1 {
+                grid-template-columns: 1fr;
+            }
+            .glass-card {
+                padding: 1.25rem;
+            }
+            .action-row {
+                flex-direction: column;
+            }
+            .output-wrap textarea {
+                min-height: 200px;
+                font-size: 0.7rem;
+            }
+            .bg-layer .sharingan-bg-svg {
+                width: 350px;
+                height: 350px;
+            }
+        }
+        @media (max-width: 480px) {
+            .header .logo {
+                font-size: 1.6rem;
+                gap: 0.5rem;
+            }
+            .header .logo .sharingan-emoji {
+                font-size: 1.4rem;
+            }
+            .header .subtitle {
+                font-size: 0.75rem;
+                letter-spacing: 0.06em;
+            }
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+            .glass-card {
+                padding: 1rem;
+                border-radius: var(--radius-sm);
+            }
+            .preset-bins {
+                gap: 0.35rem;
+            }
+            .preset-bin {
+                font-size: 0.6rem;
+                padding: 0.2rem 0.7rem;
+            }
+            .toast-container {
+                bottom: 1rem;
+                right: 1rem;
+                left: 1rem;
+            }
+            .toast-msg {
+                max-width: 100%;
+                font-size: 0.85rem;
+            }
+            .bg-layer .sharingan-bg-svg {
+                width: 200px;
+                height: 200px;
+                opacity: 0.04;
+            }
+        }
+
+        /* ===== UTILITY ===== */
+        .text-muted {
+            color: var(--text-muted);
+        }
+        .text-secondary {
+            color: var(--text-secondary);
+        }
+        .text-primary {
+            color: var(--primary);
+        }
+        .mt-1 {
+            margin-top: 0.5rem;
+        }
+        .mt-2 {
+            margin-top: 1rem;
+        }
+        .mt-3 {
+            margin-top: 1.5rem;
+        }
+        .mb-1 {
+            margin-bottom: 0.5rem;
+        }
+        .mb-2 {
+            margin-bottom: 1rem;
+        }
+        .gap-1 {
+            gap: 0.5rem;
+        }
+        .flex {
+            display: flex;
+        }
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .flex-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .w-full {
+            width: 100%;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .font-mono {
+            font-family: 'Fira Code', monospace;
+        }
     </style>
 </head>
-<body class="min-h-screen">
-    <div class="sharingan-bg"></div>
 
-    <header class="w-full mb-8 py-4 text-center">
-        <h1 class="text-3xl font-bold text-white">Uchiha <span class="text-uchiha-red">Community</span></h1>
-        <p class="text-red-400 text-sm">Awaken the power of the Sharingan</p>
-    </header>
+<body>
 
-    <main class="w-full max-w-4xl mx-auto space-y-8 px-4 sm:px-6 lg:px-8">
-        <div class="glass-card p-6 md:p-8">
-            <form id="generator-form" class="space-y-6">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                        <label for="bin" class="block mb-2 text-sm font-medium text-red-400">BIN (Bank Identification Number)</label>
-                        <input class="w-full form-input text-base rounded-lg p-3" type="text" id="bin" placeholder="544111xxxxxxxxxx" required>
-                    </div>
-                    <div>
-                        <label for="quantity" class="block mb-2 text-sm font-medium text-red-400">Quantity</label>
-                        <input class="w-full form-input text-sm rounded-lg p-3" type="number" id="quantity" value="15" min="1" max="2000">
-                    </div>
-                </div>
+    <!-- ===== BACKGROUND LAYERS ===== -->
+    <div class="bg-layer">
+        <!-- New Background Image -->
+        <img class="sharingan-bg-image" src="https://i.ibb.co/bgHt7Y2z/4aa4b44457.jpg" alt="Sharingan Background" loading="lazy" />
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div>
-                        <label class="block mb-2 text-sm font-medium text-red-400">Expiry Month</label>
-                        <div id="custom-month-select" class="custom-select-container"></div>
-                    </div>
-                    <div>
-                        <label class="block mb-2 text-sm font-medium text-red-400">Expiry Year</label>
-                        <div id="custom-year-select" class="custom-select-container"></div>
-                    </div>
-                    <div>
-                        <label for="cvv" class="block mb-2 text-sm font-medium text-red-400">CVV (Optional)</label>
-                        <input class="w-full form-input text-sm rounded-lg p-3" type="text" id="cvv" placeholder="Random">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                    <button id="generate-button" type="submit" class="w-full btn-primary font-bold py-3 text-lg rounded-lg">Unleash the Sharingan</button>
-                    <button id="copy-button" type="button" class="w-full btn-secondary font-bold py-3 text-lg rounded-lg">Copy Results</button>
-                </div>
-            </form>
+        <!-- Rotating SVG overlay (kept for extra effect) -->
+        <div class="sharingan-bg-svg">
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <radialGradient id="sg" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#e11d48" stop-opacity="0.8"/>
+                        <stop offset="40%" stop-color="#e11d48" stop-opacity="0.4"/>
+                        <stop offset="70%" stop-color="#e11d48" stop-opacity="0.1"/>
+                        <stop offset="100%" stop-color="#e11d48" stop-opacity="0"/>
+                    </radialGradient>
+                </defs>
+                <circle cx="100" cy="100" r="90" fill="none" stroke="#e11d48" stroke-width="2" opacity="0.4"/>
+                <circle cx="100" cy="100" r="80" fill="none" stroke="#e11d48" stroke-width="1.5" opacity="0.25"/>
+                <circle cx="100" cy="100" r="25" fill="url(#sg)" stroke="#e11d48" stroke-width="1.5"/>
+                <circle cx="100" cy="50" r="18" fill="none" stroke="#e11d48" stroke-width="1.5" opacity="0.5"/>
+                <circle cx="100" cy="150" r="18" fill="none" stroke="#e11d48" stroke-width="1.5" opacity="0.5"/>
+                <circle cx="50" cy="100" r="18" fill="none" stroke="#e11d48" stroke-width="1.5" opacity="0.5"/>
+                <circle cx="150" cy="100" r="18" fill="none" stroke="#e11d48" stroke-width="1.5" opacity="0.5"/>
+                <circle cx="100" cy="40" r="6" fill="#e11d48" opacity="0.5"/>
+                <circle cx="100" cy="160" r="6" fill="#e11d48" opacity="0.5"/>
+                <circle cx="40" cy="100" r="6" fill="#e11d48" opacity="0.5"/>
+                <circle cx="160" cy="100" r="6" fill="#e11d48" opacity="0.5"/>
+                <line x1="100" y1="50" x2="100" y2="40" stroke="#e11d48" stroke-width="1" opacity="0.25"/>
+                <line x1="100" y1="150" x2="100" y2="160" stroke="#e11d48" stroke-width="1" opacity="0.25"/>
+                <line x1="50" y1="100" x2="40" y2="100" stroke="#e11d48" stroke-width="1" opacity="0.25"/>
+                <line x1="150" y1="100" x2="160" y2="100" stroke="#e11d48" stroke-width="1" opacity="0.25"/>
+                <circle cx="100" cy="100" r="8" fill="#e11d48" opacity="0.4"/>
+                <circle cx="100" cy="100" r="3" fill="#e11d48" opacity="0.7"/>
+            </svg>
         </div>
+    </div>
 
-        <div class="glass-card p-6 md:p-8">
-            <div class="flex justify-between items-center mb-4">
-                <h2 class="text-xl font-bold text-red-400">Results Log</h2>
-                <div id="card-count" class="text-right text-sm text-gray-400 h-5"></div>
+    <!-- Glowing Orbs -->
+    <div class="sharingan-orb orb-1"></div>
+    <div class="sharingan-orb orb-2"></div>
+
+    <!-- ===== APP ===== -->
+    <div class="app-wrapper">
+
+        <!-- HEADER -->
+        <header class="header">
+            <div class="logo">
+                <!-- Replaced icon with emoji -->
+                <span class="sharingan-emoji">🌀</span>
+                <span class="accent">SAR</span>
+                <span style="font-size:1.2rem;color:var(--text-muted);font-weight:400;">·</span>
+                <span style="font-size:1.2rem;color:var(--text-secondary);font-weight:400;">Uchiha</span>
             </div>
-            <textarea id="result" class="w-full text-white text-base rounded-lg p-4 resize-none h-96" readonly placeholder="Your generated cards will appear here..."></textarea>
+            <p class="subtitle">⚡ <span>Advanced</span> Credit Card Generator · For Testing &amp; Development</p>
+        </header>
+
+        <!-- MAIN GRID -->
+        <div class="grid-2">
+
+            <!-- ===== FORM CARD ===== -->
+            <div class="glass-card">
+                <h3 style="font-size:1.05rem;font-weight:600;color:var(--primary-hover);margin-bottom:1.25rem;">
+                    <i class="fas fa-cog" style="margin-right:0.6rem;"></i>Configuration
+                </h3>
+
+                <form id="generator-form" autocomplete="off">
+
+                    <!-- BIN -->
+                    <div class="mb-2">
+                        <label for="bin" class="form-label">BIN Pattern <span class="hint">(use x for random)</span></label>
+                        <div style="display:flex;gap:0.5rem;">
+                            <input type="text" class="form-input" id="bin" placeholder="411111xxxxxx1111" required style="flex:1;" />
+                            <button type="button" class="btn btn-secondary" onclick="validateBIN()" style="padding:0 1rem;" title="Validate BIN">
+                                <i class="fas fa-check"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Presets -->
+                    <div class="mb-2">
+                        <label class="form-label" style="font-size:0.7rem;">Quick Presets</label>
+                        <div class="preset-bins">
+                            <span class="preset-bin" onclick="setBIN('4xxxxxxxxxxxxx')">Visa</span>
+                            <span class="preset-bin" onclick="setBIN('5xxxxxxxxxxxxxx')">Master</span>
+                            <span class="preset-bin" onclick="setBIN('34xxxxxxxxxxxxx')">Amex</span>
+                            <span class="preset-bin" onclick="setBIN('37xxxxxxxxxxxxx')">Amex</span>
+                            <span class="preset-bin" onclick="setBIN('6011xxxxxxxxxx')">Discover</span>
+                            <span class="preset-bin" onclick="setBIN('3xxxxxxxxxxxxx')">Diners</span>
+                        </div>
+                    </div>
+
+                    <!-- Month / Year / CVV -->
+                    <div class="grid-3">
+                        <div>
+                            <label for="month" class="form-label">Month</label>
+                            <select class="form-select" id="month">
+                                <option value="Random">Random</option>
+                                <option value="01">01 - Jan</option>
+                                <option value="02">02 - Feb</option>
+                                <option value="03">03 - Mar</option>
+                                <option value="04">04 - Apr</option>
+                                <option value="05">05 - May</option>
+                                <option value="06">06 - Jun</option>
+                                <option value="07">07 - Jul</option>
+                                <option value="08">08 - Aug</option>
+                                <option value="09">09 - Sep</option>
+                                <option value="10">10 - Oct</option>
+                                <option value="11">11 - Nov</option>
+                                <option value="12">12 - Dec</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="year" class="form-label">Year</label>
+                            <select class="form-select" id="year">
+                                <option value="Random">Random</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="ccv" class="form-label">CVV <span class="hint">(optional)</span></label>
+                            <input type="text" class="form-input" id="ccv" placeholder="Random" />
+                        </div>
+                    </div>
+
+                    <!-- Quantity & Format -->
+                    <div class="grid-2-1">
+                        <div>
+                            <label for="count" class="form-label">Quantity</label>
+                            <input type="number" class="form-input" id="count" min="1" max="1000" value="20" />
+                        </div>
+                        <div>
+                            <label for="format" class="form-label">Format</label>
+                            <select class="form-select" id="format">
+                                <option value="pipe">Card|Month|Year|CVV</option>
+                                <option value="comma">Card,Month,Year,CVV</option>
+                                <option value="json">JSON</option>
+                                <option value="cardonly">Card Only</option>
+                                <option value="formatted">Formatted (XXXX XXXX)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Generate -->
+                    <button type="button" class="btn btn-primary btn-block" onclick="generate()" style="margin-top:1.25rem;padding:0.85rem;">
+                        <i class="fas fa-bolt"></i> Generate Cards
+                    </button>
+
+                </form>
+
+                <!-- Preview -->
+                <div class="preview-box">
+                    <div class="preview-label"><i class="fas fa-eye" style="margin-right:0.4rem;"></i>Live Preview</div>
+                    <div id="preview" class="placeholder">Enter a BIN pattern to see a preview</div>
+                    <div id="card-type"></div>
+                </div>
+            </div>
+
+            <!-- ===== RESULT CARD ===== -->
+            <div class="glass-card">
+
+                <h3 style="font-size:1.05rem;font-weight:600;color:var(--primary-hover);margin-bottom:1.25rem;">
+                    <i class="fas fa-list" style="margin-right:0.6rem;"></i>Generated Cards
+                </h3>
+
+                <div class="output-wrap">
+                    <button class="copy-btn" onclick="copyToClipboard()" title="Copy to clipboard">
+                        <i class="fas fa-copy"></i>
+                    </button>
+                    <textarea id="output" readonly placeholder="Generated cards will appear here..."></textarea>
+                </div>
+
+                <div class="action-row">
+                    <button class="btn btn-success" onclick="downloadAsFile()">
+                        <i class="fas fa-download"></i> Download
+                    </button>
+                    <button class="btn btn-outline" onclick="clearOutput()">
+                        <i class="fas fa-trash"></i> Clear
+                    </button>
+                </div>
+
+            </div>
         </div>
-    </main>
 
-    <footer class="w-full max-w-4xl mx-auto my-8 text-center text-gray-500">
-        <p>&copy; 2025 SAR Uchiha Community. The power of the Sharingan protects this page.</p>
-    </footer>
+        <!-- FOOTER -->
+        <footer style="text-align:center;color:var(--text-muted);font-size:0.8rem;padding:2rem 0 0.5rem;border-top:1px solid rgba(255,255,255,0.04);margin-top:1.5rem;">
+            <p>© 2025 SAR · Uchiha Community. For testing &amp; development only.</p>
+        </footer>
 
-    <script type="module">
+    </div>
+
+    <!-- ===== TOAST CONTAINER ===== -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- ===== SCRIPT ===== -->
+    <script>
         (function() {
             'use strict';
-            const API_URL = 'https://cc-gen-lime.vercel.app/generate';
-            let selectedMonth = '';
-            let selectedYear = '';
+
+            // ---- DOM refs ----
             const binInput = document.getElementById('bin');
-            const cvvInput = document.getElementById('cvv');
-            const quantityInput = document.getElementById('quantity');
-            const generateButton = document.getElementById('generate-button');
-            const resultTextarea = document.getElementById('result');
-            const cardCount = document.getElementById('card-count');
-            const copyButton = document.getElementById('copy-button');
-            const generatorForm = document.getElementById('generator-form');
+            const cvvInput = document.getElementById('ccv');
+            const quantityInput = document.getElementById('count');
+            const resultTextarea = document.getElementById('output');
+            const monthSelect = document.getElementById('month');
+            const yearSelect = document.getElementById('year');
+            const formatSelect = document.getElementById('format');
+            const previewEl = document.getElementById('preview');
+            const cardTypeEl = document.getElementById('card-type');
 
-            // --- Custom Select Logic (Retained from Index3.html) ---
-            function createCustomSelect(containerId, initialOptions, onChange) {
-                const container = document.getElementById(containerId);
-                if (!container) return null;
-                container.innerHTML = `<div class="custom-select-trigger" tabindex="0"><span class="selected-value">Random</span><div class="arrow">&#x25BC;</div></div><div class="custom-select-options" role="listbox"></div>`;
-                const trigger = container.querySelector('.custom-select-trigger');
-                const optionsContainer = container.querySelector('.custom-select-options');
-                const selectedValueEl = container.querySelector('.selected-value');
-                const populateOptions = (newOptions) => {
-                    optionsContainer.innerHTML = '';
-                    newOptions.forEach(opt => {
-                        const optionEl = document.createElement('div');
-                        optionEl.className = 'custom-select-option';
-                        optionEl.textContent = opt.text;
-                        optionEl.dataset.value = opt.value;
-                        if (opt.disabled) {
-                            optionEl.classList.add('opacity-50', 'cursor-not-allowed');
-                        }
-                        optionsContainer.appendChild(optionEl);
-                    });
-                };
-                const closeDropdown = () => container.classList.remove('open');
-                trigger.addEventListener('click', () => container.classList.toggle('open'));
-                optionsContainer.addEventListener('click', (event) => {
-                    const selectedOption = event.target;
-                    if (selectedOption.classList.contains('custom-select-option') && !selectedOption.classList.contains('opacity-50')) {
-                        selectedValueEl.textContent = selectedOption.textContent;
-                        onChange(selectedOption.dataset.value);
-                        closeDropdown();
-                    }
-                });
-                populateOptions(initialOptions);
-                return { populateOptions };
-            }
-            window.addEventListener('click', (event) => {
-                document.querySelectorAll('.custom-select-container.open').forEach(select => {
-                    if (!select.contains(event.target)) {
-                        select.classList.remove('open');
-                    }
-                });
-            });
-
-            // --- Toast and Loading State (Retained and Themed) ---
-            const showToast = (message, type = 'success') => {
+            // ---- Toast ----
+            function showToast(message, type = 'success') {
+                const container = document.getElementById('toast-container');
                 const toast = document.createElement('div');
-                const bgColor = type === 'error' ? 'bg-red-700' : 'bg-red-500'; 
-                toast.className = `fixed bottom-5 right-5 z-50 ${bgColor} text-white py-2 px-4 rounded-lg shadow-xl opacity-0 transform translate-y-2 transition-all duration-300`;
+                toast.className = `toast-msg ${type}`;
                 toast.textContent = message;
-                document.body.appendChild(toast);
-                setTimeout(() => toast.classList.remove('opacity-0', 'translate-y-2'), 10);
+                container.appendChild(toast);
                 setTimeout(() => {
-                    toast.classList.add('opacity-0', 'translate-y-2');
-                    toast.addEventListener('transitionend', () => toast.remove());
-                }, 3000);
-            };
-            const toggleLoadingState = (isLoading) => {
-                generateButton.disabled = isLoading;
-                // Thematic loading message from Index3.html
-                generateButton.innerHTML = isLoading ? `<span class="flex items-center justify-center"><svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Forging...</span>` : 'Unleash the Sharingan';
-            };
-            
-            // --- Dropdown Initialization ---
-            const monthSelectInstance = createCustomSelect('custom-month-select', [], value => { selectedMonth = value; });
-            const yearSelectInstance = createCustomSelect('custom-year-select', [], value => { selectedYear = value; populateDateDropdowns(true); });
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(20px) scale(0.95)';
+                    toast.style.transition = 'all 0.3s ease-out';
+                    setTimeout(() => toast.remove(), 300);
+                }, 3200);
+            }
 
-            function populateDateDropdowns(yearChanged = false) {
-                const currentYear = new Date().getFullYear();
-                const currentMonth = new Date().getMonth() + 1;
-                if (!yearChanged && yearSelectInstance) {
-                    const yearOpts = [{ text: 'Random', value: '' }];
-                    for (let year = currentYear; year <= currentYear + 15; year++) {
-                        yearOpts.push({ text: year, value: year });
-                    }
-                    yearSelectInstance.populateOptions(yearOpts);
+            // ---- Random helpers ----
+            function secureRandomInt(max) {
+                if (window.crypto && window.crypto.getRandomValues) {
+                    const arr = new Uint32Array(1);
+                    window.crypto.getRandomValues(arr);
+                    return Math.floor((arr[0] / 0x100000000) * max);
                 }
-                if (monthSelectInstance) {
-                    const monthOpts = [{ text: 'Random', value: '' }];
-                    const chosenYear = parseInt(selectedYear, 10);
-                    for (let i = 1; i <= 12; i++) {
-                        const monthValue = i.toString().padStart(2, '0');
-                        const isDisabled = chosenYear === currentYear && i < currentMonth;
-                        monthOpts.push({ text: monthValue, value: monthValue, disabled: isDisabled });
+                return Math.floor(Math.random() * max);
+            }
+
+            function randomDigit() { return secureRandomInt(10); }
+
+            // ---- Luhn & Card Generation ----
+            function parseBinPattern(bin, maxLen) {
+                const digits = [];
+                for (const ch of bin) {
+                    if (digits.length >= maxLen) break;
+                    const lower = ch.toLowerCase();
+                    if (lower === 'x') digits.push(randomDigit());
+                    else if (/\d/.test(ch)) digits.push(parseInt(ch, 10));
+                }
+                return digits;
+            }
+
+            function calculateLuhnChecksum(digits) {
+                let sum = 0;
+                const len = digits.length;
+                for (let i = 0; i < len; i++) {
+                    let digit = digits[len - 1 - i];
+                    if (i % 2 === 0) {
+                        digit *= 2;
+                        if (digit > 9) digit -= 9;
                     }
-                    monthSelectInstance.populateOptions(monthOpts);
+                    sum += digit;
+                }
+                return (10 - (sum % 10)) % 10;
+            }
+
+            function generateCard(bin, length) {
+                const targetLen = length - 1;
+                let digits = parseBinPattern(bin, targetLen);
+                const remaining = targetLen - digits.length;
+                if (remaining > 0) {
+                    for (let i = 0; i < remaining; i++) digits.push(randomDigit());
+                }
+                const checksum = calculateLuhnChecksum(digits);
+                digits.push(checksum);
+                return digits.join('');
+            }
+
+            function getCardLength(bin) {
+                if (/^3[47]/.test(bin)) return 15;
+                if (/^3[0689]/.test(bin)) return 14;
+                return 16;
+            }
+
+            function generateCCV(bin) {
+                const len = /^3[47]/.test(bin) ? 4 : 3;
+                let out = '';
+                for (let i = 0; i < len; i++) out += randomDigit();
+                return out;
+            }
+
+            function generateMonth() {
+                const m = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
+                return m[secureRandomInt(m.length)];
+            }
+
+            function generateYear() {
+                const cy = new Date().getFullYear();
+                const years = [];
+                for (let y = cy + 1; y <= cy + 15; y++) years.push(String(y));
+                return years[secureRandomInt(years.length)];
+            }
+
+            function validateLuhn(card) {
+                const cleaned = card.replace(/\D/g, '');
+                if (cleaned.length < 13) return false;
+                let sum = 0,
+                    isEven = false;
+                for (let i = cleaned.length - 1; i >= 0; i--) {
+                    let digit = parseInt(cleaned[i], 10);
+                    if (isEven) { digit *= 2; if (digit > 9) digit -= 9; }
+                    sum += digit;
+                    isEven = !isEven;
+                }
+                return sum % 10 === 0;
+            }
+
+            function detectCardType(card) {
+                const c = card.replace(/\D/g, '');
+                if (/^4/.test(c)) return 'Visa';
+                if (/^5[1-5]/.test(c) || /^(222[1-9]|22[3-9]\d|2[3-6]\d{2}|27[01]\d|2720)/.test(c)) return 'MasterCard';
+                if (/^3[47]/.test(c)) return 'Amex';
+                if (/^6011|^64[4-9]|^65/.test(c)) return 'Discover';
+                if (/^3(0[0-5]|[68]\d|9\d)/.test(c)) return 'Diners Club';
+                return 'Unknown';
+            }
+
+            function generateCards(bin, count) {
+                const length = getCardLength(bin);
+                const cards = new Set();
+                let attempts = 0;
+                const maxAttempts = count * 3;
+                while (cards.size < count && attempts < maxAttempts) {
+                    const card = generateCard(bin, length);
+                    cards.add(card);
+                    attempts++;
+                }
+                return Array.from(cards).slice(0, count);
+            }
+
+            // ---- Output formatting ----
+            const OUTPUT_FORMATS = {
+                pipe: (card, month, year, ccv) => `${card}|${month}|${year}|${ccv}`,
+                comma: (card, month, year, ccv) => `${card},${month},${year},${ccv}`,
+                json: (card, month, year, ccv) => `{"card":"${card}","month":"${month}","year":"${year}","cvv":"${ccv}"}`,
+                cardonly: (card) => card,
+                formatted: (card, month, year, ccv) => {
+                    const f = card.replace(/(.{4})/g, '$1 ').trim();
+                    return `${f}|${month}|${year}|${ccv}`;
+                }
+            };
+
+            function formatOutput(card, month, year, ccv, format) {
+                const fn = OUTPUT_FORMATS[format] || OUTPUT_FORMATS.pipe;
+                return fn(card, month, year, ccv);
+            }
+
+            // ---- Preview ----
+            function updatePreview() {
+                const bin = binInput.value.trim();
+                if (!bin || !/\d/.test(bin)) {
+                    previewEl.textContent = 'Enter a BIN pattern to see a preview';
+                    previewEl.className = 'placeholder';
+                    cardTypeEl.innerHTML = '';
+                    return;
+                }
+                try {
+                    const len = getCardLength(bin);
+                    const card = generateCard(bin, len);
+                    previewEl.textContent = card;
+                    previewEl.className = '';
+                    const type = detectCardType(card);
+                    const valid = validateLuhn(card);
+                    cardTypeEl.innerHTML = `
+                            <span class="badge badge-type"><i class="fas fa-credit-card" style="margin-right:0.3rem;"></i>${type}</span>
+                            <span class="badge ${valid ? 'badge-valid' : 'badge-invalid'}">${valid ? '✓ Valid' : '✗ Invalid'}</span>
+                        `;
+                } catch (e) {
+                    previewEl.textContent = 'Invalid BIN pattern';
+                    previewEl.className = 'placeholder';
+                    cardTypeEl.innerHTML = '';
                 }
             }
 
-            // --- API Handling ---
-            const handleGeneration = async (event) => {
-                event.preventDefault();
+            function setBIN(bin) {
+                binInput.value = bin;
+                updatePreview();
+            }
+
+            function validateBIN() {
+                const bin = binInput.value.trim();
+                if (!bin) { showToast('Please enter a BIN pattern', 'error'); return; }
+                if (!/\d/.test(bin)) { showToast('BIN must contain at least one digit', 'error'); return; }
+                showToast('BIN pattern is valid ✓', 'success');
+            }
+
+            // ---- Generate ----
+            function generate() {
                 const bin = binInput.value.replace(/[^0-9xX]/g, "");
-                const quantity = parseInt(quantityInput.value, 10) || 15;
-                if (bin.length < 6) return showToast("BIN must be at least 6 digits.", "error");
-                if (quantity > 20001) return showToast("Quantity cannot exceed 2000.", "error");
-                const apiUrl = buildApiUrl(bin, quantity);
-                resultTextarea.value = "Summoning chakra..."; // Thematic message
-                cardCount.textContent = "";
-                toggleLoadingState(true);
+                const count = parseInt(quantityInput.value, 10) || 20;
+                const month = monthSelect.value;
+                const year = yearSelect.value;
+                const ccv = cvvInput.value.trim();
+                const format = formatSelect.value;
+
+                if (!bin || !/\d/.test(bin)) {
+                    showToast('Please enter a valid BIN pattern', 'error');
+                    return;
+                }
+                if (count < 1 || count > 1000) {
+                    showToast('Quantity must be between 1 and 1000', 'error');
+                    return;
+                }
+
+                const isRandomMonth = month === 'Random';
+                const isRandomYear = year === 'Random';
+                const isRandomCCV = !ccv;
+
+                const cardNumbers = generateCards(bin, count);
+                if (!cardNumbers.length) {
+                    showToast('Failed to generate cards. Try a different BIN.', 'error');
+                    return;
+                }
+
+                const results = cardNumbers.map(card => {
+                    const m = isRandomMonth ? generateMonth() : month;
+                    const y = isRandomYear ? generateYear() : year;
+                    const c = isRandomCCV ? generateCCV(bin) : ccv;
+                    return formatOutput(card, m, y, c, format);
+                });
+
+                resultTextarea.value = format === 'json' ?
+                    '[\n  ' + results.join(',\n  ') + '\n]' :
+                    results.join('\n');
+
+                showToast(`${results.length} cards forged! 🌀`, 'success');
+            }
+
+            // ---- Copy ----
+            async function copyToClipboard() {
+                const text = resultTextarea.value;
+                if (!text) { showToast('Nothing to copy', 'error'); return; }
                 try {
-                    const response = await fetch(apiUrl);
-                    if (!response.ok) throw new Error(`API Error: ${response.statusText}`);
-                    const data = await response.json();
-                    processApiResponse(data);
-                } catch (error) {
-                    resultTextarea.value = `Error: ${error.message}`;
-                    showToast("API Connection Error. Genjutsu failed.", "error");
-                } finally {
-                    toggleLoadingState(false);
-                }
-            };
-
-            function buildApiUrl(bin, quantity) {
-                let url = new URL(API_URL);
-                url.searchParams.append('bin', bin);
-                url.searchParams.append('limit', quantity);
-                if (selectedMonth) url.searchParams.append('month', selectedMonth);
-                if (selectedYear) url.searchParams.append('year', String(selectedYear).slice(-2));
-                if (cvvInput.value) url.searchParams.append('cvv', cvvInput.value);
-                return url;
-            }
-
-            function processApiResponse(data) {
-                if (data && data.cards && data.cards.length > 0) {
-                    resultTextarea.value = data.cards.map(card => `${card.number}|${card.expiry}|${card.cvv}`).join("\n");
-                    const numCards = data.cards.length;
-                    // Thematic success message
-                    cardCount.textContent = `${numCards} card${numCards > 1 ? 's' : ''} forged by the Uchiha.`;
-                    showToast(`${numCards} cards forged!`, 'success');
-                } else {
-                    resultTextarea.value = "";
-                    cardCount.textContent = "";
-                    showToast("No cards were forged.", "error");
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        await navigator.clipboard.writeText(text);
+                        showToast('Copied to clipboard!', 'success');
+                    } else {
+                        resultTextarea.select();
+                        document.execCommand('copy');
+                        showToast('Copied!', 'success');
+                    }
+                } catch (e) {
+                    showToast('Failed to copy', 'error');
                 }
             }
 
-            // --- Copy Functionality (Retained and Themed) ---
-            const copyResults = () => {
-                const textToCopy = resultTextarea.value;
-                if (!textToCopy || textToCopy.startsWith('Forging') || textToCopy.startsWith('Summoning chakra')) {
-                    return showToast("Nothing to copy. Activate your Sharingan first.", "error");
-                }
-                
-                try {
-                    resultTextarea.select();
-                    document.execCommand('copy');
-                    window.getSelection().removeAllRanges(); // Deselect
-                    // Thematic copy message
-                    showToast("Mangekyō: Copy Complete! The Uchiha approve.", "success");
-                } catch (err) {
-                    showToast("Could not copy. Chakra error.", "error");
-                }
-            };
-            
-            function initialize() {
-                generatorForm.addEventListener("submit", handleGeneration);
-                copyButton.addEventListener("click", copyResults);
-                populateDateDropdowns();
+            // ---- Download ----
+            function downloadAsFile() {
+                const text = resultTextarea.value;
+                if (!text) { showToast('No data to download', 'error'); return; }
+                const format = formatSelect.value;
+                const isJson = format === 'json';
+                const ext = isJson ? '.json' : '.txt';
+                const mime = isJson ? 'application/json' : 'text/plain';
+                const blob = new Blob([text], { type: mime });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `generated_cards_${new Date().toISOString().slice(0,10)}${ext}`;
+                link.click();
+                URL.revokeObjectURL(url);
+                showToast('Download started!', 'success');
             }
 
-            initialize();
+            function clearOutput() {
+                resultTextarea.value = '';
+                showToast('Cleared', 'info');
+            }
+
+            // ---- Year options ----
+            function updateYearOptions() {
+                const cy = new Date().getFullYear();
+                const sel = document.getElementById('year');
+                const currentVal = sel.value;
+                sel.innerHTML = '<option value="Random">Random</option>';
+                for (let y = cy; y <= cy + 15; y++) {
+                    const opt = document.createElement('option');
+                    opt.value = String(y);
+                    opt.textContent = String(y);
+                    sel.appendChild(opt);
+                }
+                if (currentVal && Array.from(sel.options).some(o => o.value === currentVal)) {
+                    sel.value = currentVal;
+                }
+            }
+            updateYearOptions();
+
+            // ---- Expose globals ----
+            window.setBIN = setBIN;
+            window.validateBIN = validateBIN;
+            window.generate = generate;
+            window.copyToClipboard = copyToClipboard;
+            window.downloadAsFile = downloadAsFile;
+            window.clearOutput = clearOutput;
+
+            // ---- Init ----
+            binInput.addEventListener('input', updatePreview);
+            updatePreview();
+
+            console.log('🌀 SAR · Uchiha CC Generator ready');
+
         })();
     </script>
+
 </body>
+
 </html>
